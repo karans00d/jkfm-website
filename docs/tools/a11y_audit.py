@@ -171,13 +171,17 @@ def audit(page):
         ok = c["_wrapped"] or c.get("id") in p.label_for or c.get("aria-label") or c.get("aria-labelledby")
         if not ok:
             fails.append(f"{c['_tag']} name={c.get('name')}: no label")
-    for fm in p.forms:
-        if fm.get("name") == "contact":
-            want = {"method": "POST", "data-netlify": "true", "netlify-honeypot": "bot-field"}
-            for k, v in want.items():
-                if fm.get(k) != v:
-                    fails.append(f"contact form {k}={fm.get(k)!r}, expected {v!r}")
-            notes.append("contact form Netlify attributes intact")
+    contact_forms = [fm for fm in p.forms if fm.get("name") == "contact"]
+    if page == "index.html":
+        # the home page carries the site's one contact form; it must exist exactly once
+        if len(contact_forms) != 1:
+            fails.append(f"home page has {len(contact_forms)} forms named contact, expected 1")
+    for fm in contact_forms:
+        want = {"method": "POST", "data-netlify": "true", "netlify-honeypot": "bot-field"}
+        for k, v in want.items():
+            if fm.get(k) != v:
+                fails.append(f"contact form {k}={fm.get(k)!r}, expected {v!r}")
+        notes.append("contact form Netlify attributes intact")
 
     # 5. links
     for l in p.links:
