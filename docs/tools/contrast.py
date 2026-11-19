@@ -95,12 +95,24 @@ def token_report():
 
 RENDERED_JS = r"""() => {
   const out = [];
+  const rgba = c => { const m = c.match(/[\d.]+/g).map(Number);
+    return [m[0], m[1], m[2], m.length > 3 ? m[3] : 1]; };
   const bgOf = el => {
+    // collect background layers from the element up, stop at the first opaque one,
+    // then composite them bottom up over white (the canvas)
+    const layers = [];
     for (let e = el; e; e = e.parentElement) {
       const b = getComputedStyle(e).backgroundColor;
-      if (b && b !== 'rgba(0, 0, 0, 0)' && b !== 'transparent') return b;
+      if (!b || b === 'transparent') continue;
+      const c = rgba(b);
+      if (c[3] === 0) continue;
+      layers.push(c);
+      if (c[3] >= 1) break;
     }
-    return getComputedStyle(document.body).backgroundColor;
+    let out = [255, 255, 255];
+    for (const c of layers.reverse())
+      out = out.map((v, i) => c[i] * c[3] + v * (1 - c[3]));
+    return `rgb(${out.map(Math.round).join(', ')})`;
   };
   const walk = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
   const seen = new Set();

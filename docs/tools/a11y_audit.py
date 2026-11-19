@@ -42,6 +42,8 @@ FIRST_SCREEN = {
     "/Images/cleaning-wiping-glass.jpg#body",  # cleaning: first plate, first screen on both
 }
 
+CONTACT_FIELDS = {"form-name", "bot-field", "firstName", "lastName", "email", "phone", "message"}
+
 VOID = {"area", "base", "br", "col", "embed", "hr", "img", "input", "link",
         "meta", "param", "source", "track", "wbr"}
 
@@ -63,6 +65,7 @@ class Page(HTMLParser):
         self.stack = []
         self.in_header = 0
         self.in_hidden = 0
+        self.in_form = False
 
     def handle_starttag(self, tag, attrs):
         a = dict(attrs)
@@ -86,12 +89,16 @@ class Page(HTMLParser):
             if a.get("for"):
                 self.label_for.add(a["for"])
         if tag in ("input", "textarea", "select"):
+            if self.forms and self.in_form:
+                self.forms[-1]["_fields"].add(a.get("name"))
             if a.get("type") != "hidden":
                 a["_tag"] = tag
                 a["_wrapped"] = self.label_depth > 0
                 self.controls.append(a)
         if tag == "form":
+            a["_fields"] = set()
             self.forms.append(a)
+            self.in_form = True
         if tag == "button":
             self.buttons.append(a)
         if tag == "a":
@@ -105,6 +112,8 @@ class Page(HTMLParser):
                 pass
         if tag == "header":
             self.in_header -= 1
+        if tag == "form":
+            self.in_form = False
         if tag == "label":
             self.label_depth -= 1
         if tag == "a" and self.link_stack:
@@ -181,7 +190,11 @@ def audit(page):
         for k, v in want.items():
             if fm.get(k) != v:
                 fails.append(f"contact form {k}={fm.get(k)!r}, expected {v!r}")
-        notes.append("contact form Netlify attributes intact")
+        # the fields an enquiry needs, plus the hidden form-name Netlify routes on
+        missing = CONTACT_FIELDS - fm["_fields"]
+        if missing:
+            fails.append(f"contact form missing fields {sorted(missing)}")
+        notes.append("contact form Netlify attributes and fields intact")
 
     # 5. links
     for l in p.links:
