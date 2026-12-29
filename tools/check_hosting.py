@@ -49,7 +49,9 @@ OPENER = urllib.request.build_opener(NoRedirect)
 
 def fetch(base, path, method="GET", data=None, headers=None):
     """Returns (status, headers, body) without following redirects."""
-    req = urllib.request.Request(base + path, method=method, data=data, headers=headers or {})
+    # Cloudflare refuses Python's default name with a 403.
+    headers = {"User-Agent": "Mozilla/5.0 (JKFM hosting check)", **(headers or {})}
+    req = urllib.request.Request(base + path, method=method, data=data, headers=headers)
     try:
         with OPENER.open(req, timeout=20) as r:
             return r.status, r.headers, r.read()
