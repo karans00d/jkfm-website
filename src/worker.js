@@ -61,7 +61,7 @@ export default {
     }
 
     /* Always the secure address, as on Netlify. Done here, not with Cloudflare's
-       zone setting, because that would change the app and the roster too.
+       zone setting, because that would change the app too.
        The local test server has no secure address. */
     const isLocal = url.hostname === "127.0.0.1" || url.hostname === "localhost";
     if (url.protocol === "http:" && !isLocal) {

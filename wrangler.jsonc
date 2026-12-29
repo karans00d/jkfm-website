@@ -2,13 +2,17 @@
   // JKFM website on Cloudflare. Publishes ./public (built by tools/build-public.sh)
   // and runs src/worker.js in front of it.
   //
-  // No addresses are listed here on purpose. The real addresses
-  // (jkfacilitiesmanagement.com.au, www, jkfm.co, www.jkfm.co) are attached by hand
-  // at the switch over, one at a time, so publishing this can never touch the app,
-  // the roster or any other address.
+  // "routes" lists every real address this project answers. Exact names only, never a
+  // wildcard and never app., phone. or sitecheck.: those belong to other projects.
+  // Publishing replaces the old address record of each name in the list.
   "name": "jkfm-website",
   "main": "src/worker.js",
   "compatibility_date": "2026-08-01",
+  "routes": [
+    { "pattern": "www.jkfm.co", "custom_domain": true }
+  ],
+  // Keep the test address as well. Without this line it switches off once routes exist.
+  "workers_dev": true,
   "build": { "command": "sh tools/build-public.sh" },
   "assets": {
     "directory": "./public",
