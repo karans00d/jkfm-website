@@ -7,7 +7,13 @@
    4. Everything else is served from ./public
    ============================================================ */
 
-const DEFAULT_HOST = "jkfacilitiesmanagement.com.au";
+/* Every published file, lower case address -> real address.
+   Written by tools/build-public.sh on each build. */
+import assetPaths from "../build/asset-paths.json";
+
+/* The main address. The CANONICAL_HOST setting can override it; if that setting
+   is ever missing the site must still know its own address. */
+const MAIN_HOST = "jkfacilitiesmanagement.com.au";
 const RESEND_URL = "https://api.resend.com/emails";
 const HSTS = "max-age=31536000";
 const MAX_BODY = 20000;
@@ -33,14 +39,14 @@ const EMAIL_SHAPE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
-    const mainHost = env.CANONICAL_HOST || DEFAULT_HOST;
+    const mainHost = env.CANONICAL_HOST || MAIN_HOST;
 
     /* ---------- 1. Other addresses go to the main one ---------- */
     const otherHosts = ["www." + mainHost, "jkfm.co", "www.jkfm.co"];
     if (otherHosts.includes(url.hostname)) {
       /* 308 keeps a POST a POST; pages get the usual 301. */
       const isRead = request.method === "GET" || request.method === "HEAD";
-      return redirect("https://" + mainHost + url.pathname + url.search, isRead ? 301 : 308);
+      return Response.redirect("https://" + mainHost + url.pathname + url.search, isRead ? 301 : 308);
     }
 
     /* ---------- 2. Contact form ---------- */
@@ -51,21 +57,18 @@ export default {
     }
 
     /* ---------- 3. One address for each index page ---------- */
-    if (url.pathname === "/index.html") {
-      return redirect(url.origin + "/" + url.search);
-    }
-    if (url.pathname === "/blog/index.html") {
-      return redirect(url.origin + "/blog/" + url.search);
+    /* /index.html -> /, /blog/index.html -> /blog/, in any capitals.
+       Only for index pages that exist. */
+    const lowerPath = url.pathname.toLowerCase();
+    if (lowerPath.endsWith("/index.html") && Object.hasOwn(assetPaths, lowerPath)) {
+      const folder = lowerPath.slice(0, -"index.html".length);
+      return Response.redirect(url.origin + folder + url.search, 301);
     }
 
     /* ---------- 4. Static pages ---------- */
     return servePage(request, env, url, mainHost);
   }
 };
-
-function redirect(location, status = 301) {
-  return new Response(null, { status: status, headers: { Location: location } });
-}
 
 /* ---------- Static pages ---------- */
 
@@ -85,12 +88,22 @@ function candidatePaths(pathname) {
   return [pathname];
 }
 
-/* The live site has always answered addresses whatever their capitals
-   (/About.html, /images/...). Files here are case sensitive, so try those too. */
-function spellings(pathname) {
-  const lower = pathname.toLowerCase();
-  const withImagesFolder = lower.replace(/^\/images\//, "/Images/");
-  return [...new Set([pathname, lower, withImagesFolder])];
+/* Finds the published file for an address, whatever its capitals: the live site
+   has always answered /About.html and /images/... the same as the real names.
+   Returns the file's real address, or null when nothing matches. */
+function findAsset(pathname) {
+  let wanted;
+  try {
+    wanted = decodeURIComponent(pathname).toLowerCase();
+  } catch (err) {
+    return null;
+  }
+  for (const candidate of candidatePaths(wanted)) {
+    if (Object.hasOwn(assetPaths, candidate)) {
+      return assetPaths[candidate];
+    }
+  }
+  return null;
 }
 
 async function servePage(request, env, url, mainHost) {
@@ -98,14 +111,18 @@ async function servePage(request, env, url, mainHost) {
     return new Response("Method not allowed", { status: 405, headers: { Allow: "GET, HEAD" } });
   }
 
-  const paths = spellings(url.pathname).flatMap(candidatePaths);
+  /* One lookup: the file, or the site's own 404 page when there is none. */
+  const found = findAsset(url.pathname);
+  const assetUrl = new URL(url);
   let response;
-  for (const path of paths) {
-    const assetUrl = new URL(path + url.search, url.origin);
+  if (found) {
+    assetUrl.pathname = found;
     response = await env.ASSETS.fetch(new Request(assetUrl, request));
-    if (response.status !== 404) {
-      break;
-    }
+  } else {
+    assetUrl.pathname = "/404.html";
+    assetUrl.search = "";
+    const page = await env.ASSETS.fetch(new Request(assetUrl, { method: request.method }));
+    response = new Response(page.body, { status: 404, headers: page.headers });
   }
 
   /* Same security header the site has always sent. */
@@ -120,51 +137,48 @@ async function servePage(request, env, url, mainHost) {
 
 /* ---------- Contact form ---------- */
 
-/* The form's answer. The page script gets JSON. A browser posting the form
-   without the script gets a small page it can show. */
+/* The form's answer. The page script only reads the status. A browser posting
+   the form without the script gets a small page it can show. */
 function formAnswer(request, status) {
   const ok = status === 200;
-  const wantsPage = (request.headers.get("Accept") || "").includes("text/html");
-  if (!wantsPage) {
-    return new Response(JSON.stringify({ ok: ok }), {
-      status: status,
-      headers: { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store" }
-    });
-  }
-  const page =
-    '<!DOCTYPE html><html lang="en-AU"><head><meta charset="UTF-8" />' +
-    '<meta name="viewport" content="width=device-width, initial-scale=1.0" />' +
-    '<meta name="robots" content="noindex" />' +
-    "<title>Enquiry | JK Facilities Management</title>" +
-    '<link rel="stylesheet" href="/style.css" /></head><body><main id="main">' +
-    '<section class="section"><div class="wrap">' +
-    "<h1>" + (ok ? "Request sent" : "Request not sent") + "</h1>" +
-    '<p class="body-max">' + (ok ? SENT_TEXT : FAILED_TEXT) + "</p>" +
-    '<p class="body-max"><a class="xref" href="/">Back to the home page</a></p>' +
-    "</div></section></main></body></html>";
-  return new Response(page, {
-    status: status,
-    headers: { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-store" }
-  });
-}
+  let body = JSON.stringify({ ok: ok });
+  let type = "application/json; charset=utf-8";
 
-/* Trims a field and, for single line fields, removes line breaks. */
-function cleanField(value, singleLine) {
-  let text = (value || "").trim();
-  if (singleLine) {
-    text = text.replace(/[\r\n]+/g, " ");
+  const wantsPage = (request.headers.get("Accept") || "").includes("text/html");
+  if (wantsPage) {
+    type = "text/html; charset=utf-8";
+    body =
+      '<!DOCTYPE html><html lang="en-AU"><head><meta charset="UTF-8" />' +
+      '<meta name="viewport" content="width=device-width, initial-scale=1.0" />' +
+      '<meta name="robots" content="noindex" />' +
+      "<title>Enquiry | JK Facilities Management</title>" +
+      '<link rel="stylesheet" href="/style.css" /></head><body><main id="main">' +
+      '<section class="section"><div class="wrap">' +
+      "<h1>" + (ok ? "Request sent" : "Request not sent") + "</h1>" +
+      '<p class="body-max">' + (ok ? SENT_TEXT : FAILED_TEXT) + "</p>" +
+      '<p class="body-max"><a class="xref" href="/">Back to the home page</a></p>' +
+      "</div></section></main></body></html>";
   }
-  return text;
+
+  return new Response(body, {
+    status: status,
+    headers: { "Content-Type": type, "Cache-Control": "no-store" }
+  });
 }
 
 /* Returns the cleaned fields, or null if anything is missing, too long or malformed. */
 function readEnquiry(params) {
   const fields = {};
   for (const name of Object.keys(FIELD_LIMITS)) {
-    fields[name] = cleanField(params.get(name), name !== "message");
-    if (fields[name].length > FIELD_LIMITS[name]) {
+    let text = (params.get(name) || "").trim();
+    /* Only the message keeps its line breaks. */
+    if (name !== "message") {
+      text = text.replace(/[\r\n]+/g, " ");
+    }
+    if (text.length > FIELD_LIMITS[name]) {
       return null;
     }
+    fields[name] = text;
   }
   for (const name of REQUIRED_FIELDS) {
     if (!fields[name]) {

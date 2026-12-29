@@ -12,6 +12,7 @@ Run from the repo root, against any copy (local, the test address, the live addr
 Standard library only. Exits 1 if any check fails.
 """
 import re
+import subprocess
 import sys
 import urllib.error
 import urllib.parse
@@ -21,12 +22,21 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 MAIN = "https://jkfacilitiesmanagement.com.au"
 
-# Files that must never be reachable.
-HIDDEN = [
-    "/docs/FOLLOW-UPS.md", "/docs/", "/uniform-mockup/", "/uniform-mockup/index.html",
-    "/DESIGN.md", "/netlify.toml", "/_redirects", "/wrangler.jsonc", "/src/worker.js",
-    "/tools/build-public.sh", "/.gitignore", "/.dev.vars", "/.claude/CLAUDE.md", "/public/index.html",
-]
+# Addresses that must never be reachable, on top of every tracked file the build leaves out.
+ALSO_HIDDEN = ["/docs/", "/uniform-mockup/", "/.dev.vars", "/public/index.html",
+               "/build/asset-paths.json", "/build/files.txt"]
+
+
+def file_lists():
+    """Returns (published, hidden) addresses: what the build copies, and every other tracked file."""
+    built = ROOT / "build" / "files.txt"
+    if not built.exists():
+        sys.exit("build/files.txt is missing: run  sh tools/build-public.sh  first")
+    published = ["/" + line for line in built.read_text(encoding="utf-8").splitlines() if line]
+    tracked = subprocess.run(["git", "-c", "core.quotepath=off", "ls-files"], cwd=ROOT,
+                             capture_output=True, text=True, check=True).stdout.splitlines()
+    hidden = sorted({"/" + f for f in tracked} - set(published)) + ALSO_HIDDEN
+    return published, hidden
 
 
 class NoRedirect(urllib.request.HTTPRedirectHandler):
@@ -71,8 +81,7 @@ def main():
     for path, want in [("/blog", 200), ("/about", 200), ("/about.html?x=1", 200),
                        ("/style.css", 200), ("/Images/jkfm-logo-lockup.png", 200),
                        ("/JKFM-Capability-Statement.pdf", 200), ("/robots.txt", 200),
-                       ("/ABOUT.html", 200), ("/Blog/", 200), ("/images/jkfm-logo-lockup.png", 200),
-                       ("/nope.html", 404), ("/blog/nope.html", 404)]:
+                       ("/Blog/", 200), ("/nope.html", 404), ("/blog/nope.html", 404)]:
         status, _, _ = fetch(base, path)
         check(f"{path} is {want}", status == want, f"got {status}")
     for path, target in [("/index.html", "/"), ("/blog/index.html", "/blog/"), ("/index.html?a=1", "/?a=1")]:
@@ -82,7 +91,7 @@ def main():
         check(f"{path} redirects to {target}", status == 301 and got == target, f"got {status} {got}")
 
     # 3. Missing pages show the site's own 404 page; pages carry the security header.
-    status, headers, body = fetch(base, "/nope.html")
+    _, _, body = fetch(base, "/nope.html")
     check("404 page is the site's own", b"Page Not Found" in body)
     status, headers, _ = fetch(base, "/about.html")
     check("security header present", "max-age=31536000" in (headers.get("Strict-Transport-Security") or ""))
@@ -92,42 +101,54 @@ def main():
     check("search engines: " + ("main address indexable" if on_main else "test address says noindex"),
           ("noindex" in (headers.get("X-Robots-Tag") or "")) != on_main)
 
-    # 4. Internal files are not reachable.
-    for path in HIDDEN:
-        status, _, _ = fetch(base, path)
+    # 4. Every published file is reachable, in its own capitals and in any other.
+    #    Index files are left out here: they redirect (checked above).
+    published, hidden = file_lists()
+    for path in published:
+        if path.endswith("/index.html"):
+            continue
+        for spelling in (path, path.upper()):
+            status, _, _ = fetch(base, urllib.parse.quote(spelling))
+            check(f"published {spelling}", status == 200, f"got {status}")
+
+    # 5. Nothing else in the repo is reachable.
+    for path in hidden:
+        status, _, _ = fetch(base, urllib.parse.quote(path))
         check(f"hidden {path}", status == 404, f"got {status}")
 
-    # 5. The home page form posts to the site's own endpoint.
+    # 6. The home page form posts to the site's own endpoint.
     _, _, body = fetch(base, "/")
     check("form posts to /api/enquiry", b'action="/api/enquiry"' in body and b"data-netlify" not in body)
 
-    # 6. Form endpoint refuses bad requests. Nothing here sends an email.
+    # 7. Form endpoint refuses bad requests. Nothing here sends an email.
     if "--form" in args:
         good = {"firstName": "Trixie", "lastName": "Hosting check", "email": "enquiries@jkfacilitiesmanagement.com.au",
                 "phone": "", "address": "", "bot-field": "",
                 "message": "TEST. Hosting check of the website form. No action needed."}
         own = {"Origin": base, "Content-Type": "application/x-www-form-urlencoded"}
 
-        def post(fields, headers=own):
-            return fetch(base, "/api/enquiry", "POST", urllib.parse.urlencode(fields).encode(), headers)[0]
+        no_message = dict(good, message="")
+
+        def post(fields, headers=own, path="/api/enquiry"):
+            """Posts the form fields. Returns (status, headers, body)."""
+            return fetch(base, path, "POST", urllib.parse.urlencode(fields).encode(), headers)
 
         # The real test goes first: the endpoint allows only 5 posts a minute from one visitor.
         if "--send-test" in args:
-            check("form: real test enquiry accepted", post(good) == 200)
+            check("form: real test enquiry accepted", post(good)[0] == 200)
         check("form: GET refused", fetch(base, "/api/enquiry")[0] == 405)
-        check("form: other site refused", post(good, dict(own, Origin="https://example.com")) == 403)
-        check("form: no origin refused", post(good, {"Content-Type": own["Content-Type"]}) == 403)
-        check("form: missing message refused", post(dict(good, message="")) == 400)
-        check("form: bad email refused", post(dict(good, email="not-an-email")) == 400)
-        check("form: over long name refused", post(dict(good, firstName="x" * 101)) == 400)
-        check("form: oversize refused", post(dict(good, message="x" * 25000)) == 413)
-        check("form: robot field accepted quietly", post(dict(good, **{"bot-field": "spam"})) == 200)
+        check("form: other site refused", post(good, dict(own, Origin="https://example.com"))[0] == 403)
+        check("form: no origin refused", post(good, {"Content-Type": own["Content-Type"]})[0] == 403)
+        check("form: missing message refused", post(no_message)[0] == 400)
+        check("form: bad email refused", post(dict(good, email="not-an-email"))[0] == 400)
+        check("form: over long name refused", post(dict(good, firstName="x" * 101))[0] == 400)
+        check("form: oversize refused", post(dict(good, message="x" * 25000))[0] == 413)
+        check("form: robot field accepted quietly", post(dict(good, **{"bot-field": "spam"}))[0] == 200)
         # A browser posting without the page script is shown a page, not raw data.
-        status, headers, body = fetch(base, "/api/enquiry", "POST", urllib.parse.urlencode(dict(good, message="")).encode(),
-                                      dict(own, Accept="text/html"))
+        status, _, body = post(no_message, dict(own, Accept="text/html"))
         check("form: plain browser post gets a page", status == 400 and b"Request not sent" in body)
         # A page loaded before the move still posts to / and must reach the form.
-        status, _, _ = fetch(base, "/", "POST", urllib.parse.urlencode(dict(good, message="")).encode(), own)
+        status, _, _ = post(no_message, path="/")
         check("form: old page posting to / is handled", status == 400, f"got {status}")
 
     print(f"\n{len(fails)} failure(s)")

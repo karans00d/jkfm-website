@@ -26,5 +26,6 @@ SETUP_NETLIFY_AUTO_DEPLOY.md
 
 # Cloudflare
 public/
+build/
 .wrangler/
 .dev.vars
