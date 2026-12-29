@@ -250,6 +250,14 @@ export class DailyCounter extends DurableObject {
     await this.ctx.storage.put("count", { day: today, used: used + 1 });
     return true;
   }
+
+  /* Gives a place back when Resend refused the email, so nothing was sent. */
+  async giveBack() {
+    const saved = await this.ctx.storage.get("count");
+    if (saved && saved.used > 0) {
+      await this.ctx.storage.put("count", { day: saved.day, used: saved.used - 1 });
+    }
+  }
 }
 
 async function handleEnquiry(request, env, url) {
@@ -301,8 +309,8 @@ async function handleEnquiry(request, env, url) {
   /* Hand the enquiry to Resend. Any failure is shown to the visitor, who is told to call or write. */
   try {
     /* No counter, no sending: the app's sign in codes come first. */
-    const allowed = await env.DAILY_COUNTER.getByName("enquiries").take(DAILY_LIMIT);
-    if (!allowed) {
+    const counter = env.DAILY_COUNTER.getByName("enquiries");
+    if (!(await counter.take(DAILY_LIMIT))) {
       console.error("enquiry not passed on: daily limit of " + DAILY_LIMIT + " reached");
       return formAnswer(request, 429);
     }
@@ -324,6 +332,7 @@ async function handleEnquiry(request, env, url) {
     });
     if (!sent.ok) {
       console.error("enquiry not passed on: Resend answered " + sent.status);
+      await counter.giveBack();
       return formAnswer(request, 502);
     }
   } catch (err) {

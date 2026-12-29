@@ -119,6 +119,12 @@ def main():
     # 6. The home page form posts to the site's own endpoint.
     _, _, body = fetch(base, "/")
     check("form posts to /api/enquiry", b'action="/api/enquiry"' in body and b"data-netlify" not in body)
+    # The page and the form endpoint must agree on how long each field may be.
+    source = (ROOT / "src" / "worker.js").read_text(encoding="utf-8")
+    table = re.search(r"FIELD_LIMITS = \{(.*?)\}", source, re.S).group(1)
+    limits = dict(re.findall(r"(\w+): (\d+)", table))
+    on_page = dict(re.findall(r'name="(\w+)" maxlength="(\d+)"', body.decode("utf-8")))
+    check("form: length limits match the endpoint", on_page == limits, f"page {on_page}, endpoint {limits}")
 
     # 7. Form endpoint refuses bad requests. Nothing here sends an email.
     if "--form" in args:
