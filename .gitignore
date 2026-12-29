@@ -23,3 +23,8 @@ SETUP_NETLIFY_AUTO_DEPLOY.md
 # gstack
 .gstack/
 
+
+# Cloudflare
+public/
+.wrangler/
+.dev.vars

@@ -2,7 +2,7 @@
    JKFM website: 01 Swiss institutional
    One shared script. Vanilla JS only.
    1. FAQ clause toggles (accessible accordion)
-   2. Enquiry form: Netlify Forms AJAX submit
+   2. Enquiry form: posts to /api/enquiry (src/worker.js)
    ============================================================ */
 
 (function () {
@@ -31,7 +31,7 @@
     });
   });
 
-  /* ---------- 2. Enquiry form: Netlify Forms ---------- */
+  /* ---------- 2. Enquiry form ---------- */
 
   var form = document.querySelector('form[name="contact"]');
   var formStatus = document.getElementById("formStatus");
@@ -47,7 +47,7 @@
 
       var formData = new FormData(form);
 
-      fetch("/", {
+      fetch("/api/enquiry", {
         method: "POST",
         headers: { "Content-Type": "application/x-www-form-urlencoded" },
         body: new URLSearchParams(formData).toString()
