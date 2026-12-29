@@ -3,13 +3,17 @@
   // and runs src/worker.js in front of it.
   //
   // "routes" lists every real address this project answers. Exact names only, never a
-  // wildcard and never app., phone. or sitecheck.: those belong to other projects.
-  // Publishing replaces the old address record of each name in the list.
+  // wildcard name and never app., phone. or sitecheck.: those belong to other projects.
+  // A route only works while the address record is proxied (orange cloud) in Cloudflare.
+  // Turning the proxy off for a name sends it straight back to Netlify.
   "name": "jkfm-website",
   "main": "src/worker.js",
   "compatibility_date": "2026-08-01",
   "routes": [
-    { "pattern": "www.jkfm.co", "custom_domain": true }
+    { "pattern": "www.jkfm.co/*", "zone_name": "jkfm.co" },
+    { "pattern": "jkfm.co/*", "zone_name": "jkfm.co" },
+    { "pattern": "www.jkfacilitiesmanagement.com.au/*", "zone_name": "jkfacilitiesmanagement.com.au" },
+    { "pattern": "jkfacilitiesmanagement.com.au/*", "zone_name": "jkfacilitiesmanagement.com.au" }
   ],
   // Keep the test address as well. Without this line it switches off once routes exist.
   "workers_dev": true,
