@@ -88,7 +88,7 @@ def main():
         status, _, _ = fetch(base, path)
         check(f"{path} is {want}", status == want, f"got {status}")
     for path, target in [("/index.html", "/"), ("/blog/index.html", "/blog/"), ("/index.html?a=1", "/?a=1"),
-                         ("/about/", "/about.html"), ("/about.html/", "/about.html"),
+                         ("/index.html/", "/"), ("/index/", "/"), ("/about/", "/about.html"), ("/about.html/", "/about.html"),
                          ("/blog/risk-led-oversight/", "/blog/risk-led-oversight.html")]:
         status, headers, _ = fetch(base, path)
         location = urllib.parse.urlsplit(headers.get("Location") or "")
@@ -136,6 +136,9 @@ def main():
     limits = dict(re.findall(r"(\w+): (\d+)", table))
     on_page = dict(re.findall(r'name="(\w+)" maxlength="(\d+)"', body.decode("utf-8")))
     check("form: length limits match the endpoint", on_page == limits, f"page {on_page}, endpoint {limits}")
+    # So must the rule for a valid email address (the page's version needs no ^ and $).
+    rule = re.search(r"EMAIL_SHAPE = /\^(.*?)\$/;", source).group(1)
+    check("form: email rule matches the endpoint", f'pattern="{rule}"' in body.decode("utf-8"))
 
     # 7. Form endpoint refuses bad requests. Nothing here sends an email.
     if "--form" in args:

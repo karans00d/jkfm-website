@@ -3,8 +3,7 @@
    1. Other addresses (www, jkfm.co) redirect to the main address
    2. POST /api/enquiry (or / from a page loaded before the move)
       passes the contact form to Resend
-   3. Duplicate index addresses redirect to the short form
-   4. Everything else is served from ./public
+   3. Everything else is served from ./public, one address for each page
    ============================================================ */
 
 import { DurableObject } from "cloudflare:workers";
@@ -76,16 +75,7 @@ export default {
       return handleEnquiry(request, env, url);
     }
 
-    /* ---------- 3. One address for each index page ---------- */
-    /* /index.html -> /, /blog/index.html -> /blog/, in any capitals.
-       Only for index pages that exist. */
-    const lowerPath = url.pathname.toLowerCase();
-    if (lowerPath.endsWith("/index.html") && Object.hasOwn(assetPaths, lowerPath)) {
-      const folder = lowerPath.slice(0, -"index.html".length);
-      return Response.redirect(url.origin + folder + url.search, 301);
-    }
-
-    /* ---------- 4. Static pages ---------- */
+    /* ---------- 3. Static pages ---------- */
     return servePage(request, env, url, mainHost);
   }
 };
@@ -135,11 +125,15 @@ async function servePage(request, env, url, mainHost) {
 
   /* One lookup: the file, or the site's own 404 page when there is none. */
   const found = findAsset(url.pathname);
-  /* /about/ goes to /about.html: served in place, the page would look for its
+  /* One address for each page: /index.html goes to /, /blog/index.html to /blog/,
+     and /about/ to /about.html. Served in place, /about/ would look for its
      stylesheet and links inside a folder that does not exist. */
-  const isFolder = found && found.toLowerCase() === url.pathname.toLowerCase() + "index.html";
-  if (found && url.pathname.endsWith("/") && !isFolder) {
-    return Response.redirect(url.origin + found + url.search, 301);
+  const asked = url.pathname.toLowerCase();
+  if (found && (asked.endsWith("/") || asked.endsWith("/index.html"))) {
+    const proper = found.replace(/\/index\.html$/i, "/");
+    if (proper.toLowerCase() !== asked) {
+      return Response.redirect(url.origin + proper + url.search, 301);
+    }
   }
   const assetUrl = new URL(url);
   let response;
