@@ -83,14 +83,23 @@ def main():
     for path, want in [("/blog", 200), ("/about", 200), ("/about.html?x=1", 200),
                        ("/style.css", 200), ("/Images/jkfm-logo-lockup.png", 200),
                        ("/JKFM-Capability-Statement.pdf", 200), ("/robots.txt", 200),
-                       ("/Blog/", 200), ("/nope.html", 404), ("/blog/nope.html", 404)]:
+                       ("/Blog/", 200),
+                       ("/nope.html", 404), ("/nope/", 404), ("/blog/nope.html", 404)]:
         status, _, _ = fetch(base, path)
         check(f"{path} is {want}", status == want, f"got {status}")
-    for path, target in [("/index.html", "/"), ("/blog/index.html", "/blog/"), ("/index.html?a=1", "/?a=1")]:
+    for path, target in [("/index.html", "/"), ("/blog/index.html", "/blog/"), ("/index.html?a=1", "/?a=1"),
+                         ("/about/", "/about.html"), ("/about.html/", "/about.html"),
+                         ("/blog/risk-led-oversight/", "/blog/risk-led-oversight.html")]:
         status, headers, _ = fetch(base, path)
         location = urllib.parse.urlsplit(headers.get("Location") or "")
         got = location.path + ("?" + location.query if location.query else "")
         check(f"{path} redirects to {target}", status == 301 and got == target, f"got {status} {got}")
+
+    # Plain http always moves to https. The local test server has no https.
+    if base.startswith("https://"):
+        status, headers, _ = fetch(base.replace("https://", "http://"), "/about.html?x=1")
+        got = headers.get("Location") or ""
+        check("http moves to https", status == 301 and got == base + "/about.html?x=1", f"got {status} {got}")
 
     # 3. Missing pages show the site's own 404 page; pages carry the security header.
     _, _, body = fetch(base, "/nope.html")

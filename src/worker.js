@@ -25,6 +25,10 @@ const MAX_BODY = 80000;
    its sign in codes from the same Resend account, and the free plan allows 100
    emails a day in all. This stops form spam from using up the app's share. */
 const DAILY_LIMIT = 20;
+/* Added to the day's last enquiry, so JKFM knows the form has closed itself. */
+const LAST_PLACE_NOTE =
+  "\n\n----\nNote from the website: this was enquiry " + DAILY_LIMIT + " of " + DAILY_LIMIT +
+  " for the day. The form now asks visitors to call or email until 10am (11am in daylight saving).";
 
 /* Shown as a plain page when the form is posted without the page script.
    Same wording as script.js. */
@@ -57,6 +61,14 @@ export default {
       return Response.redirect("https://" + mainHost + url.pathname + url.search, 301);
     }
 
+    /* Always the secure address, as on Netlify. Done here, not with Cloudflare's
+       zone setting, because that would change the app and the roster too.
+       The local test server has no secure address. */
+    const isLocal = url.hostname === "127.0.0.1" || url.hostname === "localhost";
+    if (url.protocol === "http:" && !isLocal) {
+      return Response.redirect("https://" + url.host + url.pathname + url.search, 301);
+    }
+
     /* ---------- 2. Contact form ---------- */
     /* A POST to / is the old script, still loaded in a visitor's browser. */
     const oldFormPost = request.method === "POST" && url.pathname === "/";
@@ -84,10 +96,12 @@ export default {
    /          -> /index.html
    /blog/     -> /blog/index.html
    /about     -> /about.html, then /about/index.html
+   /about/, /about.html/ -> /about.html (servePage redirects there)
    /about.html, /style.css -> as asked */
 function candidatePaths(pathname) {
   if (pathname.endsWith("/")) {
-    return [pathname + "index.html"];
+    const bare = pathname.slice(0, -1);
+    return [pathname + "index.html", bare + ".html", bare];
   }
   const lastPart = pathname.slice(pathname.lastIndexOf("/") + 1);
   if (!lastPart.includes(".")) {
@@ -121,6 +135,12 @@ async function servePage(request, env, url, mainHost) {
 
   /* One lookup: the file, or the site's own 404 page when there is none. */
   const found = findAsset(url.pathname);
+  /* /about/ goes to /about.html: served in place, the page would look for its
+     stylesheet and links inside a folder that does not exist. */
+  const isFolder = found && found.toLowerCase() === url.pathname.toLowerCase() + "index.html";
+  if (found && url.pathname.endsWith("/") && !isFolder) {
+    return Response.redirect(url.origin + found + url.search, 301);
+  }
   const assetUrl = new URL(url);
   let response;
   if (found) {
@@ -239,16 +259,17 @@ async function readBody(request) {
 /* Counts the enquiries passed on today. There is one counter for the whole site.
    Days are UTC, the same as Resend's daily allowance. */
 export class DailyCounter extends DurableObject {
-  /* Takes one place in today's allowance. Returns false when it is used up. */
+  /* Takes one place in today's allowance. Returns how many are left after it,
+     or -1 when there was no place to take. */
   async take(limit) {
     const today = new Date().toISOString().slice(0, 10);
     const saved = await this.ctx.storage.get("count");
     const used = saved && saved.day === today ? saved.used : 0;
     if (used >= limit) {
-      return false;
+      return -1;
     }
     await this.ctx.storage.put("count", { day: today, used: used + 1 });
-    return true;
+    return limit - used - 1;
   }
 
   /* Gives a place back when Resend refused the email, so nothing was sent. */
@@ -310,7 +331,8 @@ async function handleEnquiry(request, env, url) {
   try {
     /* No counter, no sending: the app's sign in codes come first. */
     const counter = env.DAILY_COUNTER.getByName("enquiries");
-    if (!(await counter.take(DAILY_LIMIT))) {
+    const placesLeft = await counter.take(DAILY_LIMIT);
+    if (placesLeft < 0) {
       console.error("enquiry not passed on: daily limit of " + DAILY_LIMIT + " reached");
       return formAnswer(request, 429);
     }
@@ -326,7 +348,7 @@ async function handleEnquiry(request, env, url) {
         to: [env.ENQUIRY_TO],
         reply_to: fields.email,
         subject: "Website enquiry from " + fields.firstName + " " + fields.lastName,
-        text: enquiryText(fields)
+        text: enquiryText(fields) + (placesLeft === 0 ? LAST_PLACE_NOTE : "")
       }),
       signal: AbortSignal.timeout(10000)
     });
