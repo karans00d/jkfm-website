@@ -15,6 +15,7 @@ import assetPaths from "../build/asset-paths.json";
    is ever missing the site must still know its own address. */
 const MAIN_HOST = "jkfacilitiesmanagement.com.au";
 const RESEND_URL = "https://api.resend.com/emails";
+const CLAREMONT_SIGN_IN = "https://forms.cloud.microsoft/r/Afxu1CTQ7Y";
 const HSTS = "max-age=31536000";
 /* Room for a full length message in any script: one character can take up to
    12 bytes once the browser has encoded it. */
@@ -51,6 +52,12 @@ export default {
   async fetch(request, env) {
     const url = new URL(request.url);
     const mainHost = env.CANONICAL_HOST || MAIN_HOST;
+
+    /* SiteCheck was retired on 29/12/2026. An old poster may still carry its code,
+       so its address goes to the contractor sign in form for 42-48 Claremont Street. */
+    if (url.hostname === "sitecheck.jkfm.co") {
+      return Response.redirect(CLAREMONT_SIGN_IN, 302);
+    }
 
     /* ---------- 1. Other addresses go to the main one ---------- */
     const otherHosts = ["www." + mainHost, "jkfm.co", "www.jkfm.co"];

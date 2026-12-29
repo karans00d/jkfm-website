@@ -3,7 +3,7 @@
   // and runs src/worker.js in front of it.
   //
   // "routes" lists every real address this project answers. Exact names only, never a
-  // wildcard name and never app., phone. or sitecheck.: those belong to other projects.
+  // wildcard name and never app. or phone.: those belong to other projects.
   // A route only works while the address record is proxied (orange cloud) in Cloudflare.
   // Turning the proxy off for a name sends it straight back to Netlify.
   "name": "jkfm-website",
@@ -12,6 +12,7 @@
   "routes": [
     { "pattern": "www.jkfm.co/*", "zone_name": "jkfm.co" },
     { "pattern": "jkfm.co/*", "zone_name": "jkfm.co" },
+    { "pattern": "sitecheck.jkfm.co/*", "zone_name": "jkfm.co" },
     { "pattern": "www.jkfacilitiesmanagement.com.au/*", "zone_name": "jkfacilitiesmanagement.com.au" },
     { "pattern": "jkfacilitiesmanagement.com.au/*", "zone_name": "jkfacilitiesmanagement.com.au" }
   ],

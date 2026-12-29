@@ -2,9 +2,11 @@
 
 Static company website for JK Facilities Management.
 
-- **Hosting:** Netlify (auto-deploy from GitHub karans00d/jkfm-website) — every push to `main` goes live; verify on a branch first
+- **Hosting:** Cloudflare since 29/12/2026 (Worker project `jkfm-website`, auto-deploy from GitHub karans00d/jkfm-website) — every push to `main` goes live; verify on a branch first with `npx wrangler dev --port 8795 --local-upstream 127.0.0.1:8795` (without the last part the local server pretends to be www.jkfm.co and redirects), then `python3 tools/check_hosting.py <address> --form` after it is live
+- **Way back:** the Netlify copy of 26/12/2026 is still published, its builds are stopped. Turning Cloudflare's proxy off on a website record sends that address back to it
+- **Never** change a zone wide Cloudflare setting for the website: the JKFM app and the phone line share the zone
 - **Domain:** jkfacilitiesmanagement.com.au (jkfm.co 301s to it during grace window)
-- **Stack:** HTML, CSS, vanilla JS — no framework, no build step
+- **Stack:** HTML, CSS, vanilla JS — no framework. `tools/build-public.sh` only copies the public files; `src/worker.js` serves them and handles the form and redirects
 - **Language:** Australian English, strata/FM terminology
 
 ## Structure
@@ -15,7 +17,7 @@ Static company website for JK Facilities Management.
 - `style.css` — single stylesheet
 - `script.js` — single script file
 - `Images/` — site images (descriptive filenames)
-- `docs/` — design/planning docs (uploaded with every deploy because `netlify.toml` publishes the repo root; `_redirects` returns 404 for `/docs/*` and `/uniform-mockup/*` so they are not reachable on the site)
+- `docs/` — design/planning docs (never published: the build copies only the public files)
 
 ## Rules
 
@@ -49,7 +51,7 @@ No hyphens or em dashes in visible copy (street ranges like 42-48 stay).
 - Colours: navy `#0f2440` (ink and surface), paper `#f4f1ea` (ground); tokens in style.css `:root`
 - Type: Helvetica system stack — no Google Fonts, no webfont requests
 - Lockup is typographic ("JKFM" + spaced small caps name); monogram PNG used for favicon/touch icon only
-- Contact form target email: `enquiries@jkfacilitiesmanagement.com.au` (Netlify Forms, form name `contact`)
+- Contact form target email: `enquiries@jkfacilitiesmanagement.com.au` (posts to `/api/enquiry` in `src/worker.js`, sent through Resend, at most 20 a day because the JKFM app shares the Resend account)
 
 ## Read on Entry
 
