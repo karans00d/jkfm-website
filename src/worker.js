@@ -7,6 +7,7 @@
    4. Everything else is served from ./public
    ============================================================ */
 
+import { DurableObject } from "cloudflare:workers";
 /* Every published file, lower case address -> real address.
    Written by tools/build-public.sh on each build. */
 import assetPaths from "../build/asset-paths.json";
@@ -20,13 +21,18 @@ const HSTS = "max-age=31536000";
    12 bytes once the browser has encoded it. */
 const MAX_BODY = 80000;
 
+/* Most enquiries passed on in one day, from everyone together. The JKFM app sends
+   its sign in codes from the same Resend account, and the free plan allows 100
+   emails a day in all. This stops form spam from using up the app's share. */
+const DAILY_LIMIT = 20;
+
 /* Shown as a plain page when the form is posted without the page script.
    Same wording as script.js. */
 const SENT_TEXT = "Thank you. Your request has been sent and we will be in touch shortly.";
 const FAILED_TEXT =
   "Something went wrong. Please call 0459 361 650 or email enquiries@jkfacilitiesmanagement.com.au.";
 
-/* Longest value accepted for each form field. */
+/* Longest value accepted for each form field. index.html sets the same limits. */
 const FIELD_LIMITS = {
   firstName: 100,
   lastName: 100,
@@ -46,9 +52,9 @@ export default {
     /* ---------- 1. Other addresses go to the main one ---------- */
     const otherHosts = ["www." + mainHost, "jkfm.co", "www.jkfm.co"];
     if (otherHosts.includes(url.hostname)) {
-      /* 308 keeps a POST a POST; pages get the usual 301. */
-      const isRead = request.method === "GET" || request.method === "HEAD";
-      return Response.redirect("https://" + mainHost + url.pathname + url.search, isRead ? 301 : 308);
+      /* These addresses have only ever redirected, on Netlify too. They never show
+         a page, so no form can be open on them. */
+      return Response.redirect("https://" + mainHost + url.pathname + url.search, 301);
     }
 
     /* ---------- 2. Contact form ---------- */
@@ -172,7 +178,8 @@ function formAnswer(request, status) {
 function readEnquiry(params) {
   const fields = {};
   for (const name of Object.keys(FIELD_LIMITS)) {
-    let text = (params.get(name) || "").trim();
+    /* A line break counts as one character, as it does on the page. */
+    let text = (params.get(name) || "").replace(/\r\n/g, "\n").trim();
     /* Only the message keeps its line breaks. */
     if (name !== "message") {
       text = text.replace(/[\r\n]+/g, " ");
@@ -229,6 +236,22 @@ async function readBody(request) {
   return text + decoder.decode();
 }
 
+/* Counts the enquiries passed on today. There is one counter for the whole site.
+   Days are UTC, the same as Resend's daily allowance. */
+export class DailyCounter extends DurableObject {
+  /* Takes one place in today's allowance. Returns false when it is used up. */
+  async take(limit) {
+    const today = new Date().toISOString().slice(0, 10);
+    const saved = await this.ctx.storage.get("count");
+    const used = saved && saved.day === today ? saved.used : 0;
+    if (used >= limit) {
+      return false;
+    }
+    await this.ctx.storage.put("count", { day: today, used: used + 1 });
+    return true;
+  }
+}
+
 async function handleEnquiry(request, env, url) {
   if (request.method !== "POST") {
     return new Response("Method not allowed", { status: 405, headers: { Allow: "POST" } });
@@ -277,6 +300,13 @@ async function handleEnquiry(request, env, url) {
 
   /* Hand the enquiry to Resend. Any failure is shown to the visitor, who is told to call or write. */
   try {
+    /* No counter, no sending: the app's sign in codes come first. */
+    const allowed = await env.DAILY_COUNTER.getByName("enquiries").take(DAILY_LIMIT);
+    if (!allowed) {
+      console.error("enquiry not passed on: daily limit of " + DAILY_LIMIT + " reached");
+      return formAnswer(request, 429);
+    }
+
     const sent = await fetch(env.RESEND_URL || RESEND_URL, {
       method: "POST",
       headers: {
