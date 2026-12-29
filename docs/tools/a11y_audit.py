@@ -11,7 +11,7 @@ Checks, per deployed HTML page:
   3. loading="lazy" on images below the first screen, not on first screen ones
      (the header logo is first screen; content images are classed by
      docs/tools/fold_check.py, whose results are pinned in FIRST_SCREEN below)
-  4. every form control has a label or aria-label; Netlify form attributes intact
+  4. every form control has a label or aria-label; contact form address and fields intact
   5. every link has discernible text, no "click here"; target=_blank links
      announce the new tab
   6. skip link targets #main, FAQ buttons carry aria-expanded + aria-controls
@@ -42,7 +42,7 @@ FIRST_SCREEN = {
     "/Images/cleaning-wiping-glass.jpg#body",  # cleaning: first plate, first screen on both
 }
 
-CONTACT_FIELDS = {"form-name", "bot-field", "firstName", "lastName", "email", "phone", "message"}
+CONTACT_FIELDS = {"bot-field", "firstName", "lastName", "email", "phone", "message"}
 
 VOID = {"area", "base", "br", "col", "embed", "hr", "img", "input", "link",
         "meta", "param", "source", "track", "wbr"}
@@ -186,15 +186,15 @@ def audit(page):
         if len(contact_forms) != 1:
             fails.append(f"home page has {len(contact_forms)} forms named contact, expected 1")
     for fm in contact_forms:
-        want = {"method": "POST", "data-netlify": "true", "netlify-honeypot": "bot-field"}
+        want = {"method": "POST", "action": "/api/enquiry"}
         for k, v in want.items():
             if fm.get(k) != v:
                 fails.append(f"contact form {k}={fm.get(k)!r}, expected {v!r}")
-        # the fields an enquiry needs, plus the hidden form-name Netlify routes on
+        # the fields an enquiry needs, plus the hidden robot field
         missing = CONTACT_FIELDS - fm["_fields"]
         if missing:
             fails.append(f"contact form missing fields {sorted(missing)}")
-        notes.append("contact form Netlify attributes and fields intact")
+        notes.append("contact form address and fields intact")
 
     # 5. links
     for l in p.links:

@@ -24,3 +24,9 @@ SETUP_NETLIFY_AUTO_DEPLOY.md
 .gstack/
 
 __pycache__/
+
+# Cloudflare
+public/
+build/
+.wrangler/
+.dev.vars
