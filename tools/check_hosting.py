@@ -142,7 +142,10 @@ def main():
         check("form: missing message refused", post(no_message)[0] == 400)
         check("form: bad email refused", post(dict(good, email="not-an-email"))[0] == 400)
         check("form: over long name refused", post(dict(good, firstName="x" * 101))[0] == 400)
-        check("form: oversize refused", post(dict(good, message="x" * 25000))[0] == 413)
+        check("form: oversize refused", post(dict(good, message="x" * 90000))[0] == 413)
+        # Full length message in another script, sent as a robot so nothing is emailed: must not be "too big".
+        check("form: long message in another script fits",
+              post(dict(good, message="\u6e05" * 5000, **{"bot-field": "spam"}))[0] == 200)
         check("form: robot field accepted quietly", post(dict(good, **{"bot-field": "spam"}))[0] == 200)
         # A browser posting without the page script is shown a page, not raw data.
         status, _, body = post(no_message, dict(own, Accept="text/html"))

@@ -16,7 +16,9 @@ import assetPaths from "../build/asset-paths.json";
 const MAIN_HOST = "jkfacilitiesmanagement.com.au";
 const RESEND_URL = "https://api.resend.com/emails";
 const HSTS = "max-age=31536000";
-const MAX_BODY = 20000;
+/* Room for a full length message in any script: one character can take up to
+   12 bytes once the browser has encoded it. */
+const MAX_BODY = 80000;
 
 /* Shown as a plain page when the form is posted without the page script.
    Same wording as script.js. */
