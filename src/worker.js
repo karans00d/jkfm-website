@@ -36,15 +36,18 @@ const SENT_TEXT = "Thank you. Your request has been sent and we will be in touch
 const FAILED_TEXT =
   "Something went wrong. Please call 0459 361 650 or email enquiries@jkfacilitiesmanagement.com.au.";
 
-/* Longest value accepted for each form field. index.html sets the same limits. */
+/* Longest value accepted for each form field. index.html and cleaning.html set the same limits. */
 const FIELD_LIMITS = {
   firstName: 100,
   lastName: 100,
   email: 254,
   phone: 40,
   address: 200,
+  lots: 20,
   message: 5000
 };
+/* The choices beside "What do you need?" on the form. Anything else is left out. */
+const NEEDS = ["Building management", "Cleaning", "Both"];
 const REQUIRED_FIELDS = ["firstName", "lastName", "email", "message"];
 const EMAIL_SHAPE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
@@ -182,7 +185,7 @@ function formAnswer(request, status) {
       '<meta name="robots" content="noindex" />' +
       "<title>Enquiry | JK Facilities Management</title>" +
       '<link rel="stylesheet" href="/style.css" /></head><body><main id="main">' +
-      '<section class="section"><div class="wrap">' +
+      '<section class="band"><div class="wrap">' +
       "<h1>" + (ok ? "Request sent" : "Request not sent") + "</h1>" +
       '<p class="body-max">' + (ok ? SENT_TEXT : FAILED_TEXT) + "</p>" +
       '<p class="body-max"><a class="xref" href="/">Back to the home page</a></p>' +
@@ -218,16 +221,20 @@ function readEnquiry(params) {
   if (!EMAIL_SHAPE.test(fields.email)) {
     return null;
   }
+  const need = params.get("need");
+  fields.need = NEEDS.includes(need) ? need : "Not chosen";
   return fields;
 }
 
 function enquiryText(fields) {
   return [
+    "What they need:\n" + fields.need,
     "First name:\n" + fields.firstName,
     "Last name:\n" + fields.lastName,
     "Email:\n" + fields.email,
     "Phone:\n" + fields.phone,
     "Building address:\n" + fields.address,
+    "Number of lots:\n" + fields.lots,
     "How can we help?\n" + fields.message
   ].join("\n\n");
 }

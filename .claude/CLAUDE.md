@@ -27,16 +27,22 @@ Static company website for JK Facilities Management.
 4. Blog posts go in `blog/` as standalone HTML files
 5. Check `docs/WEBSITE_REDESIGN_PLAN.md` before major changes
 
-## Design: 01 Swiss Institutional (since 28/08/2026)
+## Design: "The building" (30/12/2026)
 
-The whole site uses the swiss institutional skin (Gate 2 winner, matches the
-capability statement). Spec: `docs/superpowers/specs/2026-08-28-swiss-restyle-design.md`.
-Karan's ruling 28/08/2026 (evening): the register NUMBERING conceit is REMOVED — no
-document/clause/plate/schedule numbers anywhere; small caps section labels, hairline
-rules and the navy/paper palette stay. Header shows the monogram logo
-(`Images/jkfm-monogram-nav.png`, transparent bg) + company name; footer is a compact
-particulars block, logo on top. The old 9 phase plan (`docs/WEBSITE_REDESIGN_PLAN.md`)
-is SUPERSEDED; leftovers live in `docs/FOLLOW-UPS.md`.
+Karan picked it from three previews and said "Build it" on 30/12/2026. It replaces the navy
+"Swiss institutional" look of 28/08/2026. Deep green, pale green and white, gold as a small
+mark, sentence case labels, rounded corners. No document, clause or plate numbers anywhere
+(his ruling of 28/08/2026 still stands).
+
+- Home and Cleaning: the cutaway building (`Images/apartment-building-cutaway.svg`) with one
+  button for each area. The words for every area are in the page; `script.js` shows one at a time.
+  A button's `--top` and `--tall` are its room's position and height, as a share of the drawing's height.
+  Every page starts with `class="no-script"`; a line in the head clears it, and a failed `script.js` puts it back.
+- The pictures must show the work or the building (his words: "it's showing you someone
+  pressure washing the floor. So that makes sense"). No benches, planters or bare floors.
+- The enquiry form is on both pages. Its field limits and choices must match `src/worker.js`;
+  `tools/check_hosting.py` checks that.
+- Other pages keep the label on the left and the words on the right.
 
 **Claims rule:** every factual statement must trace to
 `~/Projects/company-resources/jkfm-profile.md`. The flagship building is
@@ -48,14 +54,13 @@ No hyphens or em dashes in visible copy (street ranges like 42-48 stay).
 
 ## Brand
 
-- Colours: navy `#0f2440` (ink and surface), paper `#f4f1ea` (ground); tokens in style.css `:root`
+- Colours: deep green `#12301f`, action green `#1b5e3b`, pale green `#e4eee6`, gold `#c4a34d`; all in style.css `:root`
 - Type: Helvetica system stack — no Google Fonts, no webfont requests
-- Lockup is typographic ("JKFM" + spaced small caps name); monogram PNG used for favicon/touch icon only
+- Logo: `Images/jkfm-logo-lockup.png` in the header and footer, never recoloured
 - Contact form target email: `enquiries@jkfacilitiesmanagement.com.au` (posts to `/api/enquiry` in `src/worker.js`, sent through Resend, at most 20 a day because the JKFM app shares the Resend account)
 
 ## Read on Entry
 
-- `docs/superpowers/specs/2026-08-28-swiss-restyle-design.md` — design + claims spec, source of truth
 - Memory: `project_website_redesign.md`, `reference_jkfm_website.md`
 
 ## Relevant Skills

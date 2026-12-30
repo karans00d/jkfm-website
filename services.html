@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en-AU">
+<html lang="en-AU" class="no-script">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -25,6 +25,7 @@
   <meta name="twitter:description" content="Building management services for owners corporations and body corporates in Melbourne. Maintenance oversight, contractor coordination and compliance." />
   <meta name="twitter:image" content="https://jkfacilitiesmanagement.com.au/Images/jkfm-link-preview.png" />
   <!-- Styles -->
+  <script>document.documentElement.className = "";</script>
   <link rel="stylesheet" href="style.css" />
   <!-- JSON-LD Structured Data -->
   <script type="application/ld+json">
@@ -108,7 +109,8 @@
 <header class="site-head">
   <div class="wrap head-grid">
     <a class="lockup" href="/" aria-label="JK Facilities Management home"><img class="lockup-logo" src="/Images/jkfm-logo-lockup.png" alt="" width="226" height="384" /></a>
-    <nav class="site-nav" aria-label="Site">
+    <button class="menu" type="button" aria-expanded="false" aria-controls="site-nav">Menu</button>
+    <nav class="site-nav" id="site-nav" aria-label="Site">
       <a href="/">Home</a>
       <a href="/services.html" aria-current="page">Building management</a>
       <a href="/cleaning.html">Cleaning</a>
@@ -123,7 +125,7 @@
 <main id="main">
 
   <!-- 00 / COVER -->
-  <section class="cover page-cover" aria-labelledby="cover-h">
+  <section class="cover" aria-labelledby="cover-h">
     <div class="wrap section-grid">
       <div class="section-index"></div>
       <div class="section-body">
@@ -208,7 +210,7 @@
   </section>
 
   <!-- 03 / DELIVERABLES -->
-  <section id="clause-03" class="section on-navy" aria-labelledby="c03-h">
+  <section id="clause-03" class="section on-dark" aria-labelledby="c03-h">
     <div class="wrap section-grid">
       <div class="section-index">
         <p class="section-label">Deliverables</p>
@@ -419,6 +421,6 @@
   </div>
 </footer>
 
-<script src="script.js"></script>
+<script src="script.js" onerror="document.documentElement.className='no-script'"></script>
 </body>
 </html>

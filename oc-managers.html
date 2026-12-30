@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en-AU">
+<html lang="en-AU" class="no-script">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -25,6 +25,7 @@
   <meta name="twitter:description" content="Credentials, terms and a downloadable capability statement for Owners Corporation Managers assessing JK Facilities Management for their buildings." />
   <meta name="twitter:image" content="https://jkfacilitiesmanagement.com.au/Images/jkfm-link-preview.png" />
   <!-- Styles -->
+  <script>document.documentElement.className = "";</script>
   <link rel="stylesheet" href="/style.css" />
 </head>
 <body>
@@ -33,7 +34,8 @@
 <header class="site-head">
   <div class="wrap head-grid">
     <a class="lockup" href="/" aria-label="JK Facilities Management home"><img class="lockup-logo" src="/Images/jkfm-logo-lockup.png" alt="" width="226" height="384" /></a>
-    <nav class="site-nav" aria-label="Site">
+    <button class="menu" type="button" aria-expanded="false" aria-controls="site-nav">Menu</button>
+    <nav class="site-nav" id="site-nav" aria-label="Site">
       <a href="/">Home</a>
       <a href="/services.html">Building management</a>
       <a href="/cleaning.html">Cleaning</a>
@@ -48,7 +50,7 @@
 <main id="main">
 
   <!-- COVER -->
-  <section class="cover page-cover" aria-labelledby="cover-h">
+  <section class="cover" aria-labelledby="cover-h">
     <div class="wrap section-grid">
       <div class="section-index"></div>
       <div class="section-body">
@@ -88,7 +90,7 @@
   </section>
 
   <!-- TERMS -->
-  <section id="terms" class="section on-navy" aria-labelledby="terms-h">
+  <section id="terms" class="section on-dark" aria-labelledby="terms-h">
     <div class="wrap section-grid">
       <div class="section-index">
         <p class="section-label">Terms</p>
@@ -136,7 +138,7 @@
           </li>
           <li class="row">
             <h3>The record to point to</h3>
-            <p class="note">JKFM holds both the building management and cleaning contracts at <a class="xref" href="building-management-south-yarra.html">42-48 Claremont Street, South Yarra</a>: a 21 level residential tower with 111 lots, 25+ specialist contractors coordinated, and more than 5,000 cleaning hours delivered since October 2023. <a class="xref" href="/#clause-02">See the flagship record</a>.</p>
+            <p class="note">JKFM holds both the building management and cleaning contracts at <a class="xref" href="building-management-south-yarra.html">42-48 Claremont Street, South Yarra</a>: a 21 level residential tower with 111 lots, 25+ specialist contractors coordinated, and more than 5,000 cleaning hours delivered since October 2023. <a class="xref" href="/#our-buildings">See our buildings</a>.</p>
           </li>
         </ol>
       </div>
@@ -191,6 +193,6 @@
   </div>
 </footer>
 
-<script src="/script.js"></script>
+<script src="/script.js" onerror="document.documentElement.className='no-script'"></script>
 </body>
 </html>

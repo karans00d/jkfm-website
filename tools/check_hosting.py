@@ -127,18 +127,20 @@ def main():
         status, _, _ = fetch(base, urllib.parse.quote(path))
         check(f"hidden {path}", status == 404, f"got {status}")
 
-    # 6. The home page form posts to the site's own endpoint.
-    _, _, body = fetch(base, "/")
-    check("form posts to /api/enquiry", b'action="/api/enquiry"' in body and b"data-netlify" not in body)
-    # The page and the form endpoint must agree on how long each field may be.
+    # 6. The forms on the home and cleaning pages post to the site's own endpoint and agree with it.
     source = (ROOT / "src" / "worker.js").read_text(encoding="utf-8")
     table = re.search(r"FIELD_LIMITS = \{(.*?)\}", source, re.S).group(1)
     limits = dict(re.findall(r"(\w+): (\d+)", table))
-    on_page = dict(re.findall(r'name="(\w+)" maxlength="(\d+)"', body.decode("utf-8")))
-    check("form: length limits match the endpoint", on_page == limits, f"page {on_page}, endpoint {limits}")
-    # So must the rule for a valid email address (the page's version needs no ^ and $).
+    needs = re.findall(r'"([^"]+)"', re.search(r"NEEDS = \[(.*?)\]", source).group(1))
+    # The rule for a valid email address (the page's version needs no ^ and $).
     rule = re.search(r"EMAIL_SHAPE = /\^(.*?)\$/;", source).group(1)
-    check("form: email rule matches the endpoint", f'pattern="{rule}"' in body.decode("utf-8"))
+    for path in ("/", "/cleaning.html"):
+        body = fetch(base, path)[2].decode("utf-8")
+        check(f"form on {path} posts to /api/enquiry", 'action="/api/enquiry"' in body and "data-netlify" not in body)
+        on_page = dict(re.findall(r'name="(\w+)" maxlength="(\d+)"', body))
+        check(f"form on {path}: length limits match the endpoint", on_page == limits, f"page {on_page}, endpoint {limits}")
+        check(f"form on {path}: email rule matches the endpoint", f'pattern="{rule}"' in body)
+        check(f"form on {path}: choices match the endpoint", re.findall(r'name="need" value="([^"]+)"', body) == needs)
 
     # 7. Form endpoint refuses bad requests. Nothing here sends an email.
     if "--form" in args:

@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en-AU">
+<html lang="en-AU" class="no-script">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -25,6 +25,7 @@
   <meta name="twitter:description" content="Building management and strata cleaning for owners corporations (body corporates) across Melbourne. Request a free building health check." />
   <meta name="twitter:image" content="https://jkfacilitiesmanagement.com.au/Images/jkfm-link-preview.png" />
   <!-- Styles -->
+  <script>document.documentElement.className = "";</script>
   <link rel="stylesheet" href="style.css" />
   <!-- JSON-LD Structured Data -->
   <script type="application/ld+json">
@@ -84,7 +85,8 @@
 <header class="site-head">
   <div class="wrap head-grid">
     <a class="lockup" href="/" aria-label="JK Facilities Management home"><img class="lockup-logo" src="/Images/jkfm-logo-lockup.png" alt="" width="226" height="384" /></a>
-    <nav class="site-nav" aria-label="Site">
+    <button class="menu" type="button" aria-expanded="false" aria-controls="site-nav">Menu</button>
+    <nav class="site-nav" id="site-nav" aria-label="Site">
       <a href="/" aria-current="page">Home</a>
       <a href="/services.html">Building management</a>
       <a href="/cleaning.html">Cleaning</a>
@@ -98,164 +100,276 @@
 
 <main id="main">
 
-  <!-- 00 / COVER -->
-  <section class="cover" aria-labelledby="cover-h">
-    <div class="wrap section-grid">
-      <div class="section-index"></div>
-      <div class="section-body">
-        <p class="kicker">Moving from reactive chaos to proactive control.</p>
+  <!-- COVER: the building, area by area. script.js shows one area at a time -->
+  <section class="hero" aria-labelledby="cover-h">
+    <div class="wrap hero-grid">
+      <div class="hero-copy">
         <h1 id="cover-h">Building management and strata cleaning in Melbourne.</h1>
-        <p class="lede">Facilities management for owners corporations and body corporates, founded and led by its director: extensive experience working with committees and contractors, and a standard of exceeding what your committee expects.</p>
+        <p class="lede">We manage the building, clean the common areas, or do both.</p>
         <div class="cta-row">
-          <a class="btn" href="#contact">Request a quote</a>
-          <a class="cta-phone" href="tel:+61459361650">0459 361 650</a>
+          <a class="btn" href="#contact">Get a free quote</a>
+          <a class="xref" href="/cleaning.html">See cleaning</a>
         </div>
-        <ul class="facts facts-4">
-          <li>4 step management lifecycle</li>
-          <li>Founder led and directly accountable</li>
-          <li>24/7 emergency response</li>
-          <li>Melbourne based and operated</li>
-        </ul>
-      </div>
-    </div>
-  </section>
-
-  <!-- 01 / WHAT WE DO -->
-  <section id="clause-01" class="section" aria-labelledby="c01-h">
-    <div class="wrap section-grid">
-      <div class="section-index">
-        <p class="section-label">What we do</p>
-      </div>
-      <div class="section-body">
-        <h2 id="c01-h">Building management and cleaning, one standard of care.</h2>
-        <ol class="clauses">
-          <li class="row">
-            <h3>Building management</h3>
-            <p class="decl">Proactive oversight of your building's maintenance, compliance, and contractor management.</p>
-            <p class="note">Structured reporting instead of reactive firefighting. <a class="xref" href="services.html">Read more about building management</a>.</p>
-          </li>
-          <li class="row">
-            <h3>Strata and commercial cleaning</h3>
-            <p class="decl">Structured cleaning programs with documented per shift checklists and quality audits.</p>
-            <p class="note">Common areas, lobbies, car parks and bin rooms, plus carpet cleaning and pressure washing. <a class="xref" href="cleaning.html">Read more about strata cleaning</a>.</p>
-          </li>
-          <li class="row">
-            <h3>Led by the director</h3>
-            <p class="decl">The director leads every engagement personally, with extensive experience working with owners corporation committees and coordinating contractors.</p>
-            <p class="note">Issues escalate directly to the director, not through layers of area managers, and "Decisions always sit with the Committee." <a class="xref" href="about.html">Meet the director</a>.</p>
-          </li>
-        </ol>
-      </div>
-    </div>
-  </section>
-
-  <!-- 02 / THE FLAGSHIP -->
-  <section id="clause-02" class="section on-navy" aria-labelledby="c02-h">
-    <div class="wrap section-grid">
-      <div class="section-index">
-        <p class="section-label">The flagship</p>
-      </div>
-      <div class="section-body">
-        <h2 id="c02-h">42-48 Claremont Street, South Yarra.</h2>
-        <p class="body-max">JKFM holds both the building management and cleaning contracts at its flagship building: a 21 level residential tower with 111 lots, managed hands on by the director. More on <a class="xref" href="building-management-south-yarra.html">building management in South Yarra</a>.</p>
-        <div class="founder-grid">
-          <div>
-            <ol class="clauses">
-              <li class="row">
-                <h3>Building management</h3>
-                <p class="note">On site building management under committee direction: day to day operations, resident communications, common property inspections, compliance management and active builder defect management on behalf of the owners corporation.</p>
-              </li>
-              <li class="row">
-                <h3>Maintenance</h3>
-                <p class="note">25+ specialist contractors coordinated at this single building, across fire systems, lifts, car stackers, electrical, plumbing, waterproofing, waste, pest control, doors, access control, security and glazing. Every open item is tracked on a live works register and reported to the committee in writing.</p>
-              </li>
-              <li class="row">
-                <h3>Cleaning</h3>
-                <p class="note">More than 5,000 cleaning hours delivered since October 2023 by a trained, site dedicated team, working to documented per shift checklists with quality audits. The building manager and the cleaning provider are the same accountable party.</p>
-              </li>
-            </ol>
+        <h2 class="hint">Choose an area of the building</h2>
+        <div class="panel" aria-live="polite">
+          <div class="area" data-area="plant">
+            <h3>Roof and plant</h3>
+            <h4>We manage</h4>
+            <ul>
+              <li>Fire systems, pumps and plant servicing tracked</li>
+              <li>Contractors briefed, met on site and checked</li>
+              <li>Defects logged and followed up</li>
+            </ul>
+            <h4>We clean</h4>
+            <ul class="is-clean">
+              <li>Rooftop terraces and shared outdoor areas</li>
+            </ul>
           </div>
-          <div>
-            <figure class="plate plate--colour">
-              <img src="Images/claremont-tower.jpg" alt="42-48 Claremont Street, South Yarra: JKFM's flagship residential tower at dusk" width="430" height="512" loading="lazy" />
-              <figcaption>42-48 Claremont Street, South Yarra. JKFM's flagship building.</figcaption>
-            </figure>
+          <div class="area" data-area="corridors">
+            <h3>Corridors and stairs</h3>
+            <h4>We manage</h4>
+            <ul>
+              <li>Common property inspections</li>
+              <li>Fire doors and emergency lighting servicing tracked</li>
+            </ul>
+            <h4>We clean</h4>
+            <ul class="is-clean">
+              <li>Corridor floors and stairs</li>
+              <li>Handrails and light fittings wiped</li>
+              <li>Carpet steam cleaning</li>
+            </ul>
           </div>
+          <div class="area" data-area="lifts">
+            <h3>Lifts</h3>
+            <h4>We manage</h4>
+            <ul>
+              <li>Lift contractor coordinated</li>
+              <li>Visits checked against the invoice</li>
+              <li>Open faults reported to the committee</li>
+            </ul>
+            <h4>We clean</h4>
+            <ul class="is-clean">
+              <li>Lift lobbies and their carpets</li>
+            </ul>
+          </div>
+          <div class="area on" data-area="lobby">
+            <h3>Lobby</h3>
+            <h4>We manage</h4>
+            <ul>
+              <li>Resident communications</li>
+              <li>Contractors sign in digitally on arrival</li>
+              <li>Access control contractor coordinated</li>
+            </ul>
+            <h4>We clean</h4>
+            <ul class="is-clean">
+              <li>Floors mopped and glass cleaned</li>
+              <li>Surfaces and high touch points wiped</li>
+            </ul>
+          </div>
+          <div class="area" data-area="carpark">
+            <h3>Car park</h3>
+            <h4>We manage</h4>
+            <ul>
+              <li>Car stackers, doors and pumps serviced by specialists we coordinate</li>
+              <li>Drainage and waterproofing issues followed up</li>
+            </ul>
+            <h4>We clean</h4>
+            <ul class="is-clean">
+              <li>Floors swept and degreased</li>
+              <li>Ramps pressure washed</li>
+              <li>Spoon drains and grates cleared</li>
+            </ul>
+          </div>
+          <div class="area" data-area="bins">
+            <h3>Bin room</h3>
+            <h4>We manage</h4>
+            <ul>
+              <li>Waste and pest contractors coordinated</li>
+            </ul>
+            <h4>We clean</h4>
+            <ul class="is-clean">
+              <li>Bins rotated for collection</li>
+              <li>Spills cleaned</li>
+              <li>Floors pressure washed and deodorised</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+      <div class="building">
+        <img src="/Images/apartment-building-cutaway.svg" alt="Drawing of an apartment building cut open to show the roof, corridors, lifts, lobby, car park and bin room" width="700" height="800" />
+        <div class="rail" role="group" aria-label="Areas of the building">
+          <button type="button" data-area="plant" aria-pressed="false" style="--top:5%;--tall:7%">Roof</button>
+          <button type="button" data-area="corridors" aria-pressed="false" style="--top:13%;--tall:26.5%">Corridors</button>
+          <button type="button" data-area="lifts" aria-pressed="false" style="--top:40%;--tall:9%">Lifts</button>
+          <button type="button" data-area="lobby" aria-pressed="true" style="--top:50%;--tall:19.5%">Lobby</button>
+          <button type="button" data-area="carpark" aria-pressed="false" style="--top:70.75%;--tall:11.25%">Car park</button>
+          <button type="button" data-area="bins" aria-pressed="false" style="--top:83%;--tall:12.5%">Bin room</button>
         </div>
       </div>
     </div>
   </section>
 
-  <!-- 03 / NEXT STEP -->
-  <section id="contact" class="section" aria-labelledby="c03-h">
-    <div class="wrap section-grid">
-      <div class="section-index">
-        <p class="section-label">Next step</p>
+  <!-- THE TWO SERVICES -->
+  <section class="doors" aria-label="Our two services">
+    <a class="door" href="/services.html">
+      <img src="/Images/building-services-technician.jpg" alt="" width="1400" height="934" loading="lazy" />
+      <span><strong>Building management</strong> Contractors, compliance, maintenance and reports for your committee.</span>
+    </a>
+    <a class="door" href="/cleaning.html">
+      <img src="/Images/cleaning-cart-lobby.jpg" alt="" width="1200" height="1800" loading="lazy" />
+      <span><strong>Strata and commercial cleaning</strong> Lobbies, corridors, car parks and bin rooms, plus carpets and pressure washing.</span>
+    </a>
+  </section>
+
+  <!-- BUILDING MANAGEMENT -->
+  <section class="band" aria-labelledby="bm-h">
+    <div class="wrap">
+      <h2 id="bm-h">What your committee gets from a building manager</h2>
+      <ul class="tiles tiles-4">
+        <li>
+          <h3>Contractors</h3>
+          <p>We source, brief, supervise and check every contractor. They sign in digitally on arrival.</p>
+        </li>
+        <li>
+          <h3>Compliance</h3>
+          <p>Essential safety measures, fire system servicing and OHS tracked and recorded.</p>
+        </li>
+        <li>
+          <h3>Maintenance</h3>
+          <p>Regular inspections and a planned schedule, so issues are found early.</p>
+        </li>
+        <li>
+          <h3>Reports</h3>
+          <p>A written report to every committee meeting: work done, open items and risks.</p>
+        </li>
+      </ul>
+      <p class="more"><a class="xref" href="/services.html">Read more about building management</a></p>
+    </div>
+  </section>
+
+  <!-- OUR BUILDINGS (linked from the OC Managers page) -->
+  <section id="our-buildings" class="band band-pale" aria-labelledby="ob-h">
+    <div class="wrap">
+      <h2 id="ob-h">Our buildings</h2>
+      <div class="buildings">
+        <article>
+          <figure>
+            <img src="/Images/claremont-street-tower.jpg" alt="The tower at 42-48 Claremont Street, South Yarra, seen from the street" width="1000" height="1250" loading="lazy" />
+          </figure>
+          <h3><a href="/building-management-south-yarra.html">42-48 Claremont Street, South Yarra</a></h3>
+          <p>21 levels and 111 lots. Building management and cleaning.</p>
+        </article>
+        <article>
+          <figure>
+            <img src="/Images/patch-apartments-foyer.jpg" alt="Timber lined foyer at Patch Apartments, Fitzroy North" width="1000" height="1250" loading="lazy" />
+          </figure>
+          <h3><a href="/building-management-fitzroy-north.html">Patch Apartments, Fitzroy North</a></h3>
+          <p>11 levels and 88 lots. Building management.</p>
+        </article>
       </div>
-      <div class="section-body">
-        <h2 id="c03-h">Get in touch.</h2>
-        <p class="body-max">Tell us about your building and we'll show you how we can help, starting with a free building health check: a no obligation walkthrough of your building's common areas by the director, with a short written summary of findings for your committee.</p>
-        <div class="contact-cols">
-          <div>
-            <ol class="clauses">
-              <li class="row">
-                <h3>Phone</h3>
-                <p class="note"><a class="inline-tel" href="tel:+61459361650">0459 361 650</a></p>
-              </li>
-              <li class="row">
-                <h3>Email</h3>
-                <p class="note"><a class="inline-tel" href="mailto:enquiries@jkfacilitiesmanagement.com.au">enquiries@jkfacilitiesmanagement.com.au</a></p>
-              </li>
-              <li class="row">
-                <h3>Location</h3>
-                <p class="note">VIC 3804</p>
-              </li>
-              <li class="row">
-                <h3>Service area</h3>
-                <p class="note">Melbourne metropolitan area</p>
-              </li>
-            </ol>
-            <a class="phone-big" href="tel:+61459361650">0459 361 650</a>
-          </div>
-          <div class="form-ex">
-            <p class="form-ex-cap">Submissions go to enquiries@jkfacilitiesmanagement.com.au.</p>
-            <form class="enquiry" name="contact" method="POST" action="/api/enquiry" aria-label="Contact JKFM">
-              <p class="hidden-field"><label>Don't fill this out: <input name="bot-field" /></label></p>
-              <div class="form-row">
-                <div class="form-group">
-                  <label class="form-label" for="firstName">First name</label>
-                  <input class="form-input" type="text" id="firstName" name="firstName" maxlength="100" placeholder="Jane" required />
-                </div>
-                <div class="form-group">
-                  <label class="form-label" for="lastName">Last name</label>
-                  <input class="form-input" type="text" id="lastName" name="lastName" maxlength="100" placeholder="Smith" required />
-                </div>
+    </div>
+  </section>
+
+  <!-- TERMS -->
+  <section class="band on-dark" aria-labelledby="terms-h">
+    <div class="wrap">
+      <h2 id="terms-h">Before you sign</h2>
+      <ul class="tiles">
+        <li>
+          <h3>$20 million public liability insurance</h3>
+          <p>Certificate available on request.</p>
+        </li>
+        <li>
+          <h3>A trial period first</h3>
+          <p>Every building management agreement starts with one.</p>
+        </li>
+        <li>
+          <h3>No security interests</h3>
+          <p>We do not take them over owners corporation assets or funds.</p>
+        </li>
+        <li>
+          <h3>24/7 emergency response</h3>
+          <p>Leaks, power failures and other urgent building faults.</p>
+        </li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- THE DIRECTOR, AND OC MANAGERS -->
+  <section class="band band-pale" aria-label="Who you deal with">
+    <div class="wrap pair">
+      <div>
+        <img class="face" src="/Images/karan-sood-portrait.jpg" alt="Karan Sood, Director" width="344" height="430" loading="lazy" />
+        <h2>You deal with the director</h2>
+        <p>Karan Sood founded JKFM in 2023 and is the hands on manager of our South Yarra building. The person who signs the contract is the person who knows the building, and issues come straight to the director.</p>
+        <p><a class="xref" href="/about.html">Meet the director</a></p>
+      </div>
+      <div>
+        <h2>For Owners Corporation Managers</h2>
+        <p>Insurance details, terms and a two page capability statement, ready for your committee pack.</p>
+        <p><a class="xref" href="/oc-managers.html">See the OC Managers page</a></p>
+      </div>
+    </div>
+  </section>
+
+  <!-- NEXT STEP -->
+  <section id="contact" class="band" aria-labelledby="contact-h">
+    <div class="wrap quote-grid">
+      <div>
+        <h2 id="contact-h">Tell us about your building</h2>
+        <p class="body-max">Start with a free building health check: a no obligation walkthrough of your common areas by the director, with a short written summary of findings for your committee.</p>
+        <a class="phone-big" href="tel:+61459361650">0459 361 650</a>
+        <p><a class="xref" href="mailto:enquiries@jkfacilitiesmanagement.com.au">enquiries@jkfacilitiesmanagement.com.au</a></p>
+      </div>
+      <form class="enquiry" name="contact" method="POST" action="/api/enquiry" aria-label="Contact JKFM">
+            <p class="hidden-field"><label>Don't fill this out: <input name="bot-field" /></label></p>
+            <fieldset class="form-group">
+              <legend class="form-label">What do you need?</legend>
+              <div class="picks">
+                <label class="pick"><input type="radio" name="need" value="Building management" /> Building management</label>
+                <label class="pick"><input type="radio" name="need" value="Cleaning" /> Cleaning</label>
+                <label class="pick"><input type="radio" name="need" value="Both" /> Both</label>
+              </div>
+            </fieldset>
+            <div class="form-row">
+              <div class="form-group">
+                <label class="form-label" for="firstName">First name</label>
+                <input class="form-input" type="text" id="firstName" name="firstName" maxlength="100" autocomplete="given-name" required />
               </div>
               <div class="form-group">
+                <label class="form-label" for="lastName">Last name</label>
+                <input class="form-input" type="text" id="lastName" name="lastName" maxlength="100" autocomplete="family-name" required />
+              </div>
+            </div>
+            <div class="form-row">
+              <div class="form-group">
                 <label class="form-label" for="email">Email</label>
-                <input class="form-input" type="email" id="email" name="email" maxlength="254" pattern="[^\s@]+@[^\s@]+\.[^\s@]+" title="An email address such as jane@example.com" placeholder="jane@example.com" required />
+                <input class="form-input" type="email" id="email" name="email" maxlength="254" autocomplete="email" pattern="[^\s@]+@[^\s@]+\.[^\s@]+" title="An email address such as jane@example.com" required />
               </div>
               <div class="form-group">
                 <label class="form-label" for="phone">Phone</label>
-                <input class="form-input" type="tel" id="phone" name="phone" maxlength="40" placeholder="0400 000 000" />
+                <input class="form-input" type="tel" id="phone" name="phone" maxlength="40" autocomplete="tel" />
+              </div>
+            </div>
+            <div class="form-row">
+              <div class="form-group">
+                <label class="form-label" for="address">Building address or suburb</label>
+                <input class="form-input" type="text" id="address" name="address" maxlength="200" />
               </div>
               <div class="form-group">
-                <label class="form-label" for="address">Building address</label>
-                <input class="form-input" type="text" id="address" name="address" maxlength="200" placeholder="123 Collins St, Melbourne VIC 3000" />
+                <label class="form-label" for="lots">Number of lots</label>
+                <input class="form-input" type="text" id="lots" name="lots" maxlength="20" inputmode="numeric" />
               </div>
-              <div class="form-group">
-                <label class="form-label" for="message">How can we help?</label>
-                <textarea class="form-input" id="message" name="message" maxlength="5000" placeholder="Tell us about your building, current challenges, and what you're looking for..." required></textarea>
-              </div>
-              <button type="submit" class="btn">Send request</button>
-              <p class="form-status" id="formStatus" role="status"></p>
-            </form>
-          </div>
-        </div>
-      </div>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="message">How can we help?</label>
+              <textarea class="form-input" id="message" name="message" maxlength="5000" required></textarea>
+            </div>
+            <button type="submit" class="btn">Send request</button>
+            <p class="form-status" id="formStatus" role="status"></p>
+          </form>
     </div>
   </section>
-
 
 </main>
 
@@ -271,6 +385,6 @@
   </div>
 </footer>
 
-<script src="script.js"></script>
+<script src="script.js" onerror="document.documentElement.className='no-script'"></script>
 </body>
 </html>

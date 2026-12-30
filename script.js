@@ -1,14 +1,15 @@
 /* ============================================================
-   JKFM website: 01 Swiss institutional
-   One shared script. Vanilla JS only.
-   1. FAQ clause toggles (accessible accordion)
+   JKFM website: one shared script. Vanilla JS only.
+   1. Question toggles (accessible accordion)
    2. Enquiry form: posts to /api/enquiry (src/worker.js)
+   3. Phone menu
+   4. The building on the home and cleaning pages
    ============================================================ */
 
 (function () {
   "use strict";
 
-  /* ---------- 1. FAQ clause toggles ---------- */
+  /* ---------- 1. Question toggles ---------- */
   /* Answers ship visible in the markup so the content survives
      without JavaScript; collapsing is progressive enhancement. */
 
@@ -71,6 +72,73 @@
           btn.textContent = originalText;
           btn.disabled = false;
         });
+    });
+  }
+
+  /* ---------- 3. Phone menu ---------- */
+
+  var menu = document.querySelector(".menu");
+  var nav = document.getElementById("site-nav");
+
+  function setMenu(open) {
+    nav.classList.toggle("open", open);
+    menu.setAttribute("aria-expanded", String(open));
+  }
+
+  if (menu && nav) {
+    menu.addEventListener("click", function () {
+      setMenu(!nav.classList.contains("open"));
+    });
+    nav.addEventListener("click", function (e) {
+      if (e.target.closest("a")) {
+        setMenu(false);
+      }
+    });
+    document.addEventListener("keydown", function (e) {
+      if (e.key === "Escape" && nav.classList.contains("open")) {
+        setMenu(false);
+        menu.focus();
+      }
+    });
+  }
+
+  /* ---------- 4. The building ---------- */
+  /* Each button shows one area in the panel. A zone laid over the drawing
+     does the same for a mouse or finger, and is outlined when chosen. */
+
+  var rail = document.querySelector(".rail");
+
+  if (rail) {
+    var panel = document.querySelector(".panel");
+    var header = document.querySelector(".site-head");
+    var areaButtons = rail.querySelectorAll("button");
+
+    areaButtons.forEach(function (btn) {
+      var zone = document.createElement("div");
+      zone.className = "zone";
+      zone.style.cssText = btn.style.cssText;
+      zone.dataset.area = btn.dataset.area;
+      zone.classList.toggle("on", btn.getAttribute("aria-pressed") === "true");
+      rail.appendChild(zone);
+
+      function choose() {
+        areaButtons.forEach(function (other) {
+          other.setAttribute("aria-pressed", String(other === btn));
+        });
+        document.querySelectorAll(".area, .zone").forEach(function (el) {
+          el.classList.toggle("on", el.dataset.area === btn.dataset.area);
+        });
+        /* On a phone, bring the answer into view, but never push the
+           chosen button under the header. */
+        var hiddenBelow = panel.getBoundingClientRect().bottom + 16 - window.innerHeight;
+        var roomAbove = btn.getBoundingClientRect().top - header.offsetHeight - 16;
+        var distance = Math.min(hiddenBelow, roomAbove);
+        if (distance > 0) {
+          window.scrollBy(0, distance);
+        }
+      }
+      btn.addEventListener("click", choose);
+      zone.addEventListener("click", choose);
     });
   }
 })();
