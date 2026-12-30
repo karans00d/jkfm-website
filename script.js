@@ -128,11 +128,15 @@
         document.querySelectorAll(".area, .zone").forEach(function (el) {
           el.classList.toggle("on", el.dataset.area === btn.dataset.area);
         });
-        /* On a phone, bring the answer into view, but never push the
-           chosen button under the header. */
-        var hiddenBelow = panel.getBoundingClientRect().bottom + 16 - window.innerHeight;
+        /* On a phone, bring the answer into view and keep the chosen button
+           in sight too. If both do not fit, the answer wins. */
+        var box = panel.getBoundingClientRect();
+        var hiddenBelow = box.bottom + 16 - window.innerHeight;
         var roomAbove = btn.getBoundingClientRect().top - header.offsetHeight - 16;
         var distance = Math.min(hiddenBelow, roomAbove);
+        if (box.top - distance > window.innerHeight - 160) {
+          distance = Math.min(hiddenBelow, box.top - header.offsetHeight - 16);
+        }
         if (distance > 0) {
           window.scrollBy(0, distance);
         }
