@@ -469,6 +469,7 @@ textarea.form-input{min-height:7.5rem;resize:vertical;border:1px solid var(--hai
   letter-spacing:.16em;color:var(--ink-soft);
 }
 .based-s{margin-top:.5rem;font-size:1.2rem;font-weight:700;line-height:1.25}
+.based-s + .based-k { margin-top: 18px; }
 .based ul{margin-top:1rem;border-top:1px solid var(--hair)}
 .based li{border-bottom:1px solid var(--hair);padding:.5rem 0;font-weight:700}
 .pp{display:grid;gap:2rem;margin-top:2rem}
